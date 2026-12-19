@@ -15,6 +15,8 @@
     useWindowsDriver = true;
   };
 
+  programs.nix-ld.enable = true;
+
   security.sudo.wheelNeedsPassword = false;
 
   nix = {
