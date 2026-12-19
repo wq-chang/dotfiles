@@ -478,38 +478,6 @@ local function configure(spec)
 	end
 end
 
---- Define the `:PackUpdate` user command (bang = apply immediately, args = plugin names).
-local function register_commands()
-	vim.api.nvim_create_user_command("PackUpdate", function(args)
-		local names = #args.fargs > 0 and args.fargs or nil
-		vim.pack.update(names, { force = args.bang })
-	end, {
-		bang = true,
-		force = true, -- re-registration on repeated setup() must not raise
-		nargs = "*",
-		desc = "Update plugins managed by vim.pack (:PackUpdate! applies immediately)",
-	})
-
-	--- Define the `:PackDelete` user command (bang = force removal, args = plugin names).
-	--- Unlike `vim.pack.update`, `vim.pack.del` requires an explicit name list (nil
-	--- fails its validation), so empty args warn instead of delegating.
-	vim.api.nvim_create_user_command("PackDelete", function(args)
-		if #args.fargs == 0 then
-			vim.notify(
-				"PackDelete: no plugin names given (e.g. :PackDelete nvim-lspconfig)",
-				vim.log.levels.WARN
-			)
-			return
-		end
-		vim.pack.del(args.fargs, { force = args.bang })
-	end, {
-		bang = true,
-		force = true, -- re-registration on repeated setup() must not raise
-		nargs = "*",
-		desc = "Delete plugins from disk via vim.pack (:PackDelete! forces; remove the spec from lua/plugins first or the plugin returns on restart)",
-	})
-end
-
 --- Collect specs from `opts.plugins_dir`, topologically sort them, run
 --- `init` hooks, register build hooks, hand the resolved specs to
 --- `opts.pack_add` (default `vim.pack.add`), then configure each plugin.
@@ -544,7 +512,6 @@ function M.setup(opts)
 	register_build_hooks(sorted, opts.is_startup or function()
 		return vim.v.vim_did_init == 0
 	end)
-	register_commands()
 	opts.pack_add(build_pack_specs(sorted))
 
 	for _, spec in ipairs(sorted) do

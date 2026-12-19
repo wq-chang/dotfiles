@@ -3,8 +3,8 @@
     "type": "git",
     "url": "https://github.com/kislyuk/argcomplete",
     "branchName": "main",
-    "rev": "747b4bba348132060348dc609d51192fe2cd2f44",
-    "hash": "sha256-uHVyEgBi7ici6Z0ViepbPI7bDaXwZeI1/R2JlxNCXfw=",
+    "rev": "b750295f3f64908dfca5f35f8a7cd856050782bd",
+    "hash": "sha256-QkL0HkZCPTXv19wD60MM606c9Y18D1V25BV97AtiSJE=",
     "sparseCheckout": [
       "argcomplete/bash_completion.d/_python-argcomplete"
     ]
@@ -20,8 +20,8 @@
     "type": "git",
     "url": "https://github.com/docker/cli",
     "branchName": "master",
-    "rev": "fdd4b8e5da335e1d0d83d29af5045f57280cd694",
-    "hash": "sha256-cMg7/DKKSIPYYu8TfU53NFSG64obEQTPRPEP1QdWcHk=",
+    "rev": "9c9704fb147369d830af882b781928936bfd94ad",
+    "hash": "sha256-ToTmoXTn+pUoHpGN71jnY6z2HKMW3WUa4dHEPvAloQg=",
     "sparseCheckout": [
       "contrib/completion/zsh/_docker"
     ]
@@ -37,8 +37,8 @@
     "type": "git",
     "url": "https://github.com/ohmyzsh/ohmyzsh",
     "branchName": "master",
-    "rev": "6010fb6260f359e71d99ba25f05f9215809b3ed2",
-    "hash": "sha256-kkCuGEHsegMwDNPLNOEDkBAD2/hKKgosaxm4G+S5lQk=",
+    "rev": "00c141115932577ef6b619e18e9238bf3ffdb283",
+    "hash": "sha256-2xhs4avDDrS8TOItzksloDAKcjv0xqMcGByXF2g4P+Y=",
     "sparseCheckout": [
       "plugins/terraform/_terraform",
       "plugins/docker-compose/_docker-compose"
@@ -48,15 +48,15 @@
     "type": "git",
     "url": "https://github.com/romkatv/powerlevel10k",
     "branchName": "master",
-    "rev": "64df59615df306c7a8bb37d0a5a1ebc46337dfb1",
-    "hash": "sha256-fF53hKX23kdtoCHcErnKCiGpiNstDivUklgBmzgqg5Q="
+    "rev": "00919c410b0b831044202028b0d77caa1a3a2f5a",
+    "hash": "sha256-VwN4zPnfXR0sk6Xl55SSM+N2SRzTDUOrziqvAW9qFLE="
   },
   "tokyonight": {
     "type": "git",
     "url": "https://github.com/folke/tokyonight.nvim",
     "branchName": "main",
-    "rev": "cdc07ac78467a233fd62c493de29a17e0cf2b2b6",
-    "hash": "sha256-CmmtCME/asJ8mfj9cnR3rxVeWjblK3LpcWONRtm6NcY=",
+    "rev": "590951094a8f0b422b17c45788500fd719de86aa",
+    "hash": "sha256-CXkMQE0R7AAmWTqaAYN6yynVutSG1fqL6aV/En7GAM0=",
     "sparseCheckout": [
       "extras/eza/tokyonight.yml",
       "extras/sublime/tokyonight_night.tmTheme",
@@ -68,8 +68,8 @@
     "type": "git",
     "url": "https://github.com/zsh-users/zsh-completions",
     "branchName": "master",
-    "rev": "989b23277ab33e8d5e82df6aed936e846db9d8b8",
-    "hash": "sha256-H25tD8EAj7PRjGaUh8DDtMdSTRTAtzu4VS5Ka0ApCp0="
+    "rev": "496e684ffa1bc6bb7f89aada79943a40f10b2a00",
+    "hash": "sha256-A3Un7rG7bgui/RO+JLfeYudClXFvp/vI22lPWEk7GYU="
   },
   "zsh-manpage-completion-generator": {
     "type": "git",

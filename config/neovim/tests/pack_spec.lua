@@ -1,7 +1,7 @@
 --- @diagnostic disable: undefined-global, undefined-field, duplicate-set-field
 -- busted globals (describe/it/assert.are) are provided by the test runner at runtime;
--- vim.notify, vim.pack.update and vim.pack.del are temporarily reassigned by
--- individual tests and restored in after_each.
+-- vim.notify is temporarily reassigned by individual tests and restored in
+-- after_each.
 
 local helpers = dofile(vim.fn.stdpath("config") .. "/tests/helpers.lua")
 local pack = require("pack")
@@ -22,8 +22,6 @@ describe("pack", function()
 	local pack_add_calls
 	local base_packpath = vim.o.packpath
 	local base_notify = vim.notify
-	local orig_pack_update = vim.pack.update
-	local orig_pack_del = vim.pack.del
 
 	local function fake_pack_add(specs)
 		vim.list_extend(pack_add_calls, specs)
@@ -87,8 +85,6 @@ describe("pack", function()
 	after_each(function()
 		vim.o.packpath = base_packpath
 		vim.notify = base_notify
-		vim.pack.update = orig_pack_update
-		vim.pack.del = orig_pack_del
 		vim.g.pack_init_ran = nil
 		vim.api.nvim_create_augroup("pack_build_hooks", { clear = true })
 		if root_dir then
@@ -554,72 +550,6 @@ describe("pack", function()
 			"\n"
 		)
 		assert.matches("no usable specs", msgs)
-	end)
-
-	it("registers the PackUpdate command", function()
-		pack.setup({ plugins_dir = specs_dir, pack_add = fake_pack_add })
-
-		assert.are.equal(2, vim.fn.exists(":PackUpdate"))
-	end)
-
-	it("maps PackUpdate bang and names to vim.pack.update", function()
-		pack.setup({ plugins_dir = specs_dir, pack_add = fake_pack_add })
-
-		local calls = {}
-		vim.pack.update = function(names, opts)
-			calls[#calls + 1] = { names = names, opts = opts }
-		end
-
-		vim.cmd("PackUpdate! LuaSnip blink.cmp")
-		assert.are.same({ "LuaSnip", "blink.cmp" }, calls[1].names)
-		assert.is_true(calls[1].opts.force)
-
-		vim.cmd("PackUpdate")
-		assert.are.same(nil, calls[2].names)
-		assert.is_false(calls[2].opts.force)
-	end)
-
-	it("registers the PackDelete command", function()
-		pack.setup({ plugins_dir = specs_dir, pack_add = fake_pack_add })
-
-		assert.are.equal(2, vim.fn.exists(":PackDelete"))
-	end)
-
-	it("maps PackDelete bang and names to vim.pack.del", function()
-		pack.setup({ plugins_dir = specs_dir, pack_add = fake_pack_add })
-
-		local calls = {}
-		vim.pack.del = function(names, opts)
-			calls[#calls + 1] = { names = names, opts = opts }
-		end
-
-		vim.cmd("PackDelete! LuaSnip blink.cmp")
-		assert.are.same({ "LuaSnip", "blink.cmp" }, calls[1].names)
-		assert.is_true(calls[1].opts.force)
-
-		vim.cmd("PackDelete")
-		assert.are.same(1, #calls) -- no names: warn, don't call vim.pack.del
-	end)
-
-	it("warns instead of calling vim.pack.del without names", function()
-		pack.setup({ plugins_dir = specs_dir, pack_add = fake_pack_add })
-
-		local notified = {}
-		local orig_notify = vim.notify
-		vim.notify = function(msg, lvl)
-			notified[#notified + 1] = { msg = tostring(msg), lvl = lvl }
-		end
-		local del_called = false
-		vim.pack.del = function()
-			del_called = true
-		end
-
-		vim.cmd("PackDelete")
-		assert.is_false(del_called)
-		assert.are.same(vim.log.levels.WARN, notified[1].lvl)
-		assert.matches("no plugin names", notified[1].msg)
-
-		vim.notify = orig_notify
 	end)
 
 	it("warns when an opts function returns nil", function()
