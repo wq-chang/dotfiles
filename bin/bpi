@@ -31,15 +31,16 @@ esac
 declare -a WRITABLE=(
 	"$PWD" # current project
 	/tmp
-	"$HOME/.pi"          # root of pi data (for context-mode/ etc.)
-	"$HOME/.pi/agent"    # pi config, sessions, installed packages
-	"$HOME/.cache"       # go modules, cargo registry, pip, npm cache, direnv
-	"$HOME/.npm"         # npm cache (pi install, package installs)
-	"$HOME/.cargo"       # cargo registry + git checkouts
-	"$HOME/.local/share" # pip --user, nix profile, flatpak, etc.
-	"$HOME/.config/nix"  # nix config (substituters, etc.)
-	"$HOME/.config/pip"  # pip config
-	"$HOME/.config/go"   # go env config
+	"$HOME/.pi"            # root of pi data (for context-mode/ etc.)
+	"$HOME/.pi/agent"      # pi config, sessions, installed packages
+	"$HOME/.cache"         # go modules, cargo registry, pip, npm cache, direnv
+	"$HOME/.npm"           # npm cache (pi install, package installs)
+	"$HOME/.cargo"         # cargo registry + git checkouts
+	"$HOME/.m2/repository" # maven local repo (settings.xml stays read-only)
+	"$HOME/.local/share"   # pip --user, nix profile, flatpak, etc.
+	"$HOME/.config/nix"    # nix config (substituters, etc.)
+	"$HOME/.config/pip"    # pip config
+	"$HOME/.config/go"     # go env config
 )
 
 # ── Paths hidden entirely (tmpfs — process never sees real files) ────
