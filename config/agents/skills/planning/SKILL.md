@@ -19,11 +19,27 @@ Do NOT write code or invoke implementation skills until the plan is complete and
 4. **Right-size** — small work gets a compact plan, large work gets more structure
 5. **No placeholders** — every step has actual content an implementer needs
 
+## Where plans live
+
+Plans live in the shared agent artifact store, outside the project tree (never
+write them into the repo). Resolve the absolute directory once:
+
+```bash
+ROOT="$(cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" && pwd -P)"
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+ARTIFACTS="${DATA_HOME%/}/agent-artifacts/${ROOT#/}"   # this project's slot
+mkdir -p "$ARTIFACTS/plans"
+```
+
+`<ARTIFACTS>` below means that absolute path. Outside a git repo the slot is
+keyed by the current directory. Always show the user the absolute path of a
+file you read or write there.
+
 ## Phases
 
 ### Phase 0: Resume or Start Fresh
 
-Check `.pi-memories/plans/` for existing plans matching the topic.
+Check `<ARTIFACTS>/plans/` for existing plans matching the topic.
 
 **If a matching plan exists:** Ask: "Found an existing plan for [topic]. Update it, or start fresh?"
 
@@ -72,7 +88,7 @@ This structure informs task decomposition. Each task produces self-contained cha
 
 ### Phase 5: Write the Plan
 
-Save to `.pi-memories/plans/YYYY-MM-DD-<feature-name>.md` (user preferences override).
+Save to `<ARTIFACTS>/plans/YYYY-MM-DD-<feature-name>.md` (user preferences override).
 
 #### Plan Header
 

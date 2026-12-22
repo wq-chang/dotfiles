@@ -15,13 +15,29 @@ Do NOT write code, scaffold projects, or invoke any implementation skill until t
 
 Every project goes through this. A todo list, a utility, a config change — all benefit from examining assumptions before building. The design can be short, but you MUST present it and get approval.
 
+## Where specs live
+
+Specs live in the shared agent artifact store, outside the project tree (never
+write them into the repo). Resolve the absolute directory once:
+
+```bash
+ROOT="$(cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" && pwd -P)"
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+ARTIFACTS="${DATA_HOME%/}/agent-artifacts/${ROOT#/}"   # this project's slot
+mkdir -p "$ARTIFACTS/specs"
+```
+
+`<ARTIFACTS>` below means that absolute path. Outside a git repo the slot is
+keyed by the current directory. Always show the user the absolute path of a
+file you read or write there.
+
 ## Phases
 
 The process runs through Phases 0–6 in order. Create one task per numbered phase. Phase 1 sub-sections (1.1–1.4) are part of the same task.
 
 ## Phase 0: Resume or Start Fresh
 
-Before any brainstorming, check `.pi-memories/specs/` for existing specs matching the topic.
+Before any brainstorming, check `<ARTIFACTS>/specs/` for existing specs matching the topic.
 
 **If a matching spec exists:** Read it. Ask: "Found an existing spec for [topic]. Resume from this, or start fresh?" If resuming, summarize current state, note outstanding questions, and continue from there.
 
@@ -115,7 +131,7 @@ Cover: architecture, components, data flow, error handling, testing. Ask after e
 
 ## Phase 5: Write the Spec
 
-Save to `.pi-memories/specs/YYYY-MM-DD-<topic>-design.md` (user preferences override this path).
+Save to `<ARTIFACTS>/specs/YYYY-MM-DD-<topic>-design.md` (user preferences override this path).
 
 ### Spec Sections
 
@@ -178,9 +194,9 @@ AI: [presents design section by section — CSS variables, component updates nee
 
 User: Approved.
 
-AI: [writes spec, self-reviews, saves to .pi-memories/specs/]
+AI: [writes spec, self-reviews, saves to <ARTIFACTS>/specs/]
 
-AI: "Spec written to .pi-memories/specs/2026-06-13-dark-mode-design.md. Please review."
+AI: "Spec written to ~/.local/share/agent-artifacts/home/me/my-app/specs/2026-06-13-dark-mode-design.md. Please review."
 ```
 
 ## Constraints

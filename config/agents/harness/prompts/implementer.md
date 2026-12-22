@@ -16,11 +16,14 @@ resolve to absolute paths per the invoking skill's Paths section.
    b. Run: typecheck → lint → test. Stop at the first failure.
    c. On failure: treat the output as instructions, fix, re-run. Max 3
       self-correction rounds per task; then STOP and report the blocker to
-      the human — never force past a failing sensor.
+      the human — never force past a failing sensor. Before stopping, log
+      the failing result and the blocker as in step d (including the
+      `SRC-FT` stamp) so the end-of-session guard lets you stop; do not
+      write a `DONE` progress line for a blocked task.
    d. Append to `<RUN_DIR>/sensor-log.md`: timestamp, task name, each command
       run, exit code, 1-line summary. Finish the entry with a
       source-fingerprint stamp line — run the guard script in `--stamp` mode
-      (`bash <HARNESS_DIR>/guard/harness-guard.sh --stamp`) and append its
+      (`python3 -I <HARNESS_DIR>/guard/harness-guard.py --stamp`) and append its
       output (`SRC-FT <mtime>`) to sensor-log.md. The log is a mandatory
       artifact: an end-of-session guard blocks finishing if sources are newer
       than the newest stamp, a bare `touch` of the log does not count, and

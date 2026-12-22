@@ -18,21 +18,44 @@ subagents or into human-facing output.
 
 - `PROJECT_ROOT` — `cd "$(git rev-parse --show-toplevel)" && pwd -P` (canonical project root)
 - `SKILL_DIR` — the directory containing this `SKILL.md`
-- `HARNESS_DIR` — `$(cd "$SKILL_DIR/../.." && pwd)/harness`
+- `HARNESS_DIR` — `$(cd -P "$SKILL_DIR/../.." && pwd -P)/harness`. The `-P` matters: skills are
+  usually reached through symlinks (`~/.claude/skills/<name>`, `~/.pi/agent/skills`), and a plain
+  `cd`/`pwd` would resolve `..` against the link (e.g. `~/.claude/harness`, which does not exist)
+  instead of the real `config/agents/harness`
 - `DATA_HOME` — `${XDG_DATA_HOME:-$HOME/.local/share}` with any trailing `/` stripped
-- `PROJECT_DATA` — `$DATA_HOME/pi-harness/${PROJECT_ROOT#/}`
+- `ARTIFACTS` — `$DATA_HOME/agent-artifacts/${PROJECT_ROOT#/}` (this project's slot in the shared
+  agent artifact store; sibling `specs/` and `plans/` belong to other skills)
+- `PROJECT_DATA` — `$ARTIFACTS/harness`
 - `RUN_DIR` — `$PROJECT_DATA/runs/<slug>` (set after slug step; absolute; outside the project tree)
 - `ACTIVE_FILE` — `$PROJECT_DATA/active`
 - `STATE_FILE` — `$PROJECT_DATA/.guard-state`
+- `APPROVED_FILE` — `$RUN_DIR/approved` (written at arm time; see Preconditions)
 
-Subagent spawning: follow `<HARNESS_DIR>/adapters/pi.md` (or the adapter
-matching the current CLI). All run artifacts live under `<RUN_DIR>/`; all
+**Git commands:** run every git command against the project root, never
+the current directory: `git -C "$PROJECT_ROOT" …`. Do not add a `-- .`
+pathspec — it limits the command to the cwd, so a session started in a
+subdirectory would review and stage only part of the change.
+
+Subagent spawning: follow the adapter for the CLI you are running in —
+pi: `<HARNESS_DIR>/adapters/pi.md`; Claude Code:
+`<HARNESS_DIR>/adapters/claude.md`. All run artifacts live under `<RUN_DIR>/`; all
 reference prompts live under `<HARNESS_DIR>/`.
 
 ## Preconditions (verify, else stop)
 
-- `<RUN_DIR>/spec.md` and `<RUN_DIR>/plan.md` exist and the human has said
-  "approved" (or equivalent) in this session.
+- `<RUN_DIR>/spec.md` and `<RUN_DIR>/plan.md` exist.
+- **Approval** — the gauntlet only runs an approved spec+plan:
+  - *Fresh run* (`<RUN_DIR>/base` does not exist): the human has said
+    "approved" (or equivalent) for this slug in this session. Step 1
+    records that approval in `<APPROVED_FILE>`.
+  - *Resume run* (`<RUN_DIR>/base` exists): the approval was given in an
+    earlier session, so check the record instead. `<APPROVED_FILE>` must
+    exist, and its `spec` and `plan` hashes must equal
+    `git hash-object "$RUN_DIR/spec.md"` and
+    `git hash-object "$RUN_DIR/plan.md"`. If the file is missing or a hash
+    differs, spec/plan changed after approval: stop and ask the human to
+    re-approve. Only after they say "approved" in this session, rewrite
+    `<APPROVED_FILE>` (same format as step 1) and continue.
 - Project `AGENTS.md` (or `harness.yaml`) declares sensors (format:
   `<HARNESS_DIR>/sensors.md`). Missing keys are legal — run what exists,
   list gaps in report.md.
@@ -40,24 +63,40 @@ reference prompts live under `<HARNESS_DIR>/`.
   stop and tell the human to use a new slug or explicitly archive/clear the
   old run directory.
 - **Fresh run** (`<RUN_DIR>/base` does not exist): the repository must have a
-  commit and a clean working tree — `git rev-parse --verify HEAD` succeeds
-  and `git status --porcelain` is empty. If not, stop before arming and tell
-  the human to commit/stash their work or create an initial commit. The
-  review diff and staged GREEN result must contain gauntlet work only.
+  commit and a clean working tree —
+  `git -C "$PROJECT_ROOT" rev-parse --verify HEAD` succeeds and
+  `git -C "$PROJECT_ROOT" status --porcelain` is empty. If not, stop before
+  arming and tell the human to commit/stash their work or create an initial
+  commit. The review diff and staged GREEN result must contain gauntlet work
+  only.
 - **Resume run** (`<RUN_DIR>/base` exists): in-progress implementation edits
-  in the working tree are expected and allowed. Verify `git rev-parse HEAD`
-  equals the recorded `<RUN_DIR>/base`; if HEAD moved, stop and tell the
-  human to restore the base or clear/restart the run.
+  in the working tree are expected and allowed. Verify
+  `git -C "$PROJECT_ROOT" rev-parse HEAD` equals the recorded
+  `<RUN_DIR>/base`; if HEAD moved, stop and tell the human to restore the
+  base or clear/restart the run.
 
 ## Flow
 
-1. **Arm the guard** — verify the fresh-vs-resume precondition above, then:
+1. **Arm the guard** — verify the preconditions above, then:
    `mkdir -p "$RUN_DIR" "$PROJECT_DATA"`, remove any stale guard state
    (`rm -f "$STATE_FILE"`), and write the absolute `$RUN_DIR` into
-   `"$ACTIVE_FILE"`. On a fresh run only, record the review base:
-   `git rev-parse HEAD > "$RUN_DIR/base"`. On resume, preserve the existing
-   base and never overwrite it. Only one run can be active per project —
-   arming overwrites any previous active marker and state.
+   `"$ACTIVE_FILE"`. On a fresh run only, first record the approval, then
+   the review base:
+
+   ```bash
+   {
+     echo "approved-at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+     echo "spec $(git hash-object "$RUN_DIR/spec.md")"
+     echo "plan $(git hash-object "$RUN_DIR/plan.md")"
+   } > "$RUN_DIR/approved"
+   git -C "$PROJECT_ROOT" rev-parse HEAD > "$RUN_DIR/base"
+   ```
+
+   Never edit spec.md or plan.md after this point; a changed hash forces
+   re-approval on resume. On resume, preserve the existing base and
+   `approved` and never overwrite them (except the re-approval case above).
+   Only one run can be active per project — arming overwrites any previous
+   active marker and state.
 2. **Implement** — read `<HARNESS_DIR>/prompts/implementer.md` and follow it:
    task-by-task TDD with mandatory sensor checkpoints logged to
    `<RUN_DIR>/sensor-log.md`. **Resume:** if `<RUN_DIR>/base` exists, this is
@@ -79,14 +118,14 @@ reference prompts live under `<HARNESS_DIR>/`.
    changed files only) vs `mutation_score_min`; any other declared sensors.
    Mutation survivors that matter → strengthen tests, re-run (max 2 rounds).
    Log every result to `<RUN_DIR>/sensor-log.md`, ending the final entry with
-   `bash <HARNESS_DIR>/guard/harness-guard.sh --stamp` output (`SRC-FT ...`)
+   `python3 -I <HARNESS_DIR>/guard/harness-guard.py --stamp` output (`SRC-FT ...`)
    so the guard sees the log as fresh after test changes.
 4. **Independent review** — before EVERY round:
    a. Stage all implementation files so new files appear in the diff:
-      `git add -A -- .` (never commit).
+      `git -C "$PROJECT_ROOT" add -A` (never commit).
    b. Regenerate the review artifacts from the recorded base:
-      `git diff "$(cat "$RUN_DIR/base")" -- . > "$RUN_DIR/review-diff.patch"`
-      `git diff --name-status "$(cat "$RUN_DIR/base")" -- . > "$RUN_DIR/review-files.txt"`
+      `git -C "$PROJECT_ROOT" diff "$(cat "$RUN_DIR/base")" > "$RUN_DIR/review-diff.patch"`
+      `git -C "$PROJECT_ROOT" diff --name-status "$(cat "$RUN_DIR/base")" > "$RUN_DIR/review-files.txt"`
    c. Spawn a fresh-context subagent (per adapter; use the bundled read-only
       `reviewer` agent — it has no shell/git access) with this task:
       "Read <HARNESS_DIR>/prompts/code-reviewer.md and follow it. Use the
@@ -109,7 +148,7 @@ reference prompts live under `<HARNESS_DIR>/`.
    re-run the acceptance-test stage afterward so it re-runs the ATs and
    updates ALL statuses in `<RUN_DIR>/at-map.md`; then run the full test
    suite, log command/result to `<RUN_DIR>/sensor-log.md`, and append
-   `bash <HARNESS_DIR>/guard/harness-guard.sh --stamp` output (`SRC-FT ...`)
+   `python3 -I <HARNESS_DIR>/guard/harness-guard.py --stamp` output (`SRC-FT ...`)
    so the log stays fresh. Then return to step 4 (restage, regenerate the
    diff, review again). Convergence escape: if a round's blocker findings are
    all REPEATs (the same issues surviving a fix attempt), stop looping and
@@ -121,17 +160,20 @@ reference prompts live under `<HARNESS_DIR>/`.
    declared-but-missing sensors, any "Notes for human" entries from
    sensor-log.md, and the absolute path of every artifact.
    **On GREEN:**
-   - Stage the implementation only: `git add -A -- .`, then verify nothing is
-     left unstaged or untracked (`git diff --quiet` succeeds and
-     `git ls-files --others --exclude-standard` prints nothing).
+   - Stage the implementation only: `git -C "$PROJECT_ROOT" add -A`, then
+     verify nothing is left unstaged or untracked
+     (`git -C "$PROJECT_ROOT" diff --quiet` succeeds and
+     `git -C "$PROJECT_ROOT" ls-files --others --exclude-standard` prints
+     nothing).
    - Do NOT run `git commit` — the agent has no commit configuration or
      permission. Tell the human the implementation is staged and ready to
-     commit, and include the staged summary (`git diff --cached --stat`).
+     commit, and include the staged summary
+     (`git -C "$PROJECT_ROOT" diff --cached --stat`).
    - Delete `"$ACTIVE_FILE"` and `"$STATE_FILE"` (disarm).
    **On RED:**
    - Leave `"$ACTIVE_FILE"` and `"$STATE_FILE"` armed and leave the
      implementation uncommitted; tell the human exactly what to look at, and
      include the exact abandon command with resolved absolute paths:
-     `cd <PROJECT_ROOT> && bash <HARNESS_DIR>/guard/harness-guard.sh --abandon`.
+     `cd <PROJECT_ROOT> && python3 -I <HARNESS_DIR>/guard/harness-guard.py --abandon`.
    Never write unresolved `<...>` placeholders or relative paths into
    human-facing output.

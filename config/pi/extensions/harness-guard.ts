@@ -11,21 +11,32 @@
  * ctx.ui.notify so a broken guard never fails silently open.
  *
  * The script resolves the project root itself via git; pi.exec inherits
- * the session cwd, so no cwd plumbing is needed.
+ * the session cwd, so no cwd plumbing is needed. It runs under `python3 -I`
+ * (isolated mode) so a project's direnv/PYTHONPATH cannot affect it.
+ *
+ * The guard lives in the CLI-neutral config/agents/harness/, a sibling of
+ * config/pi/. This file is usually loaded through the ~/.pi/agent symlink,
+ * so resolve its real path first: config/pi/extensions/ → ../../agents/.
+ * That works whether or not pi resolves symlinks in import.meta.url.
  */
+import { existsSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 const GUARD = join(
-  fileURLToPath(new URL(".", import.meta.url)),
-  "../harness/guard/harness-guard.sh",
+  dirname(realpathSync(fileURLToPath(import.meta.url))),
+  "../../agents/harness/guard/harness-guard.py",
 );
 
 export default function (pi: ExtensionAPI) {
   pi.on("agent_before_settle", async (event, ctx) => {
+    if (!existsSync(GUARD)) {
+      ctx.ui.notify(`harness-guard script not found at ${GUARD}; sensor enforcement is off`, "error");
+      return;
+    }
     try {
-      const { code, killed, stdout, stderr } = await pi.exec("bash", [GUARD], { timeout: 15000 });
+      const { code, killed, stdout, stderr } = await pi.exec("python3", ["-I", GUARD], { timeout: 15000 });
       if (code === 1 && stdout.trim()) {
         return {
           entries: [

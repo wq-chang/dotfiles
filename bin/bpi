@@ -43,6 +43,17 @@ declare -a WRITABLE=(
 	"$HOME/.config/go"     # go env config
 )
 
+# Shared, CLI-neutral skills + harness (config/agents/ in the dotfiles repo).
+# ~/.pi/agent resolves to <dotfiles>/config/pi, so its sibling is the shared
+# dir wherever the repo is checked out. Writable so pi can create/edit skills.
+# Only bound if it exists: the loop below mkdir -p's every entry. `|| true`:
+# under set -e a failed readlink (no ~/.pi, or a link to a missing checkout)
+# would otherwise kill the script silently.
+PI_AGENT_REAL="$(readlink -f -- "$HOME/.pi/agent" 2>/dev/null || true)"
+if [ -n "$PI_AGENT_REAL" ] && [ -d "$PI_AGENT_REAL/../agents" ]; then
+	WRITABLE+=("$PI_AGENT_REAL/../agents")
+fi
+
 # ── Paths hidden entirely (tmpfs — process never sees real files) ────
 declare -a SECRET=(
 	"$HOME/.ssh"

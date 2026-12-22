@@ -13,7 +13,7 @@ Write ATs for the slice's ACs, then run the suite: ATs must pass. If an AT
 fails, report it as a defect for a fix task — do not weaken the assertion or
 edit at-map.md to hide it. After ATs change, the orchestrator must run the
 full test suite, log command/result to `<RUN_DIR>/sensor-log.md`, and append
-`bash <HARNESS_DIR>/guard/harness-guard.sh --stamp` output (`SRC-FT <mtime>`)
+`python3 -I <HARNESS_DIR>/guard/harness-guard.py --stamp` output (`SRC-FT <mtime>`)
 so the guard stays fresh.
 
 ## Rules

@@ -1,6 +1,6 @@
 ---
 name: creating-skill
-description: "Use when the user wants to create a new pi skill. Guides through defining the skill's purpose, structure, and format following established conventions."
+description: "Use when the user wants to create a new agent skill (pi, Claude Code, or any CLI that reads SKILL.md). Guides through defining the skill's purpose, structure, and format following established conventions."
 ---
 
 # Create a New Skill
@@ -174,7 +174,22 @@ Check the drafted skill:
 
 ### Step 6: Save and Test
 
-Save to `.pi/skills/<skill-name>/SKILL.md` (project-local) or `~/.pi/agent/skills/<skill-name>/SKILL.md` (global).
+Ask which scope the user wants, then save:
+
+- **Global (default):** `$HOME/dotfiles/config/agents/skills/<skill-name>/SKILL.md`.
+  This shared directory is the only copy of the user's personal skills; every
+  CLI loads it through symlinks (pi via `~/.pi/agent/skills`, Claude Code via
+  per-skill links in `~/.claude/skills/`). Never write a global skill into
+  `~/.pi/agent/skills/` or `~/.claude/skills/` directly. pi sees it
+  immediately. For Claude Code, on a Nix host the new skill must be
+  `git add`ed first (the flake only sees tracked files), then it appears after
+  the next switch (`nixos-rebuild`/`darwin-rebuild switch`, or
+  `home-manager switch`); tell the user both steps. On a host without Nix,
+  link it by hand:
+  `ln -s "$HOME/dotfiles/config/agents/skills/<skill-name>" ~/.claude/skills/`.
+- **Project-local:** inside the current repo, in the directory the CLI you are
+  running in reads: `.pi/skills/<skill-name>/SKILL.md` for pi,
+  `.claude/skills/<skill-name>/SKILL.md` for Claude Code.
 
 Skills can include supporting files:
 
@@ -194,9 +209,9 @@ AI: When would you trigger this? After a PR is ready, before committing, or on d
 
 User: Before committing, when I ask for it.
 
-AI: [drafts skill with Steps, saves to .pi/skills/code-review/SKILL.md]
+AI: [drafts skill with Steps, saves to ~/dotfiles/config/agents/skills/code-review/SKILL.md]
 
-AI: "Skill saved to .pi/skills/code-review/SKILL.md. Want to test it?"
+AI: "Skill saved to ~/dotfiles/config/agents/skills/code-review/SKILL.md. Want to test it?"
 ```
 
 ## Constraints

@@ -23,13 +23,19 @@ into human-facing output.
 
 - `PROJECT_ROOT` — `cd "$(git rev-parse --show-toplevel)" && pwd -P` (canonical project root)
 - `SKILL_DIR` — the directory containing this `SKILL.md`
-- `HARNESS_DIR` — `$(cd "$SKILL_DIR/../.." && pwd)/harness`
+- `HARNESS_DIR` — `$(cd -P "$SKILL_DIR/../.." && pwd -P)/harness`. The `-P` matters: skills are
+  usually reached through symlinks (`~/.claude/skills/<name>`, `~/.pi/agent/skills`), and a plain
+  `cd`/`pwd` would resolve `..` against the link (e.g. `~/.claude/harness`, which does not exist)
+  instead of the real `config/agents/harness`
 - `DATA_HOME` — `${XDG_DATA_HOME:-$HOME/.local/share}` with any trailing `/` stripped
-- `PROJECT_DATA` — `$DATA_HOME/pi-harness/${PROJECT_ROOT#/}`
+- `ARTIFACTS` — `$DATA_HOME/agent-artifacts/${PROJECT_ROOT#/}` (this project's slot in the shared
+  agent artifact store; sibling `specs/` and `plans/` belong to other skills)
+- `PROJECT_DATA` — `$ARTIFACTS/harness`
 - `RUN_DIR` — `$PROJECT_DATA/runs/<slug>` (set in step 1; absolute; outside the project tree)
 
-Subagent spawning: follow `<HARNESS_DIR>/adapters/pi.md` (or the adapter
-matching the current CLI). All prompt references below use
+Subagent spawning: follow the adapter for the CLI you are running in —
+pi: `<HARNESS_DIR>/adapters/pi.md`; Claude Code:
+`<HARNESS_DIR>/adapters/claude.md`. All prompt references below use
 `<HARNESS_DIR>/prompts/<file>.md` and all run artifacts live under
 `<RUN_DIR>/`.
 
@@ -76,4 +82,6 @@ matching the current CLI). All prompt references below use
 6. **HUMAN GATE (hard stop)** — present the absolute `spec.md`, `plan.md`,
    `review.md` paths + a 5-line summary. Say exactly: "Spec and plan ready
    for your review. Say 'approved' to unlock the gauntlet." Do NOT proceed to
-   implementation, do NOT write the guard's active marker.
+   implementation, do NOT write the guard's active marker, and do NOT write
+   `<RUN_DIR>/approved` — the gauntlet records the approval (with spec/plan
+   hashes) when it arms, so a resumed run in a later session can verify it.
