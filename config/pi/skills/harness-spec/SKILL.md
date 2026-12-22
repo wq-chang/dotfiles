@@ -14,52 +14,66 @@ Bug fixes, single functions, small well-understood changes → this skill is
 overkill. Use `tdd-workflow` (user reviews tests) or work directly. This
 skill is for full features where the human will NOT review code or tests.
 
-Prompt files referenced below resolve relative to this skill directory:
-`../../harness/prompts/<file>.md`. Subagent spawning: follow
-`../../harness/adapters/pi.md` (or the adapter matching the current CLI).
-Any path beginning `../../harness/` in this file or the prompts it
-references resolves against this skill directory — substitute the
-absolute path on disk when executing commands.
+## Paths
 
-**Path resolution rule:** Before spawning any subagent, resolve ALL
-`../../harness/` references to absolute paths and embed the resolved paths
-in the subagent's task string. The subagent has no knowledge of this skill's
-directory. Example: if this skill lives at
-`/home/user/.pi/agent/skills/harness-spec/SKILL.md`, then
-`../../harness/prompts/spec-reviewer.md` resolves to
-`/home/user/.pi/agent/harness/prompts/spec-reviewer.md` — pass that
-absolute path in the task.
+Resolve the static absolute paths once at the start, before reading prompts or
+writing artifacts; set `RUN_DIR` after deriving the slug in step 1. Never
+pass literal `<...>` placeholders or relative prompt paths to subagents or
+into human-facing output.
+
+- `PROJECT_ROOT` — `cd "$(git rev-parse --show-toplevel)" && pwd -P` (canonical project root)
+- `SKILL_DIR` — the directory containing this `SKILL.md`
+- `HARNESS_DIR` — `$(cd "$SKILL_DIR/../.." && pwd)/harness`
+- `DATA_HOME` — `${XDG_DATA_HOME:-$HOME/.local/share}` with any trailing `/` stripped
+- `PROJECT_DATA` — `$DATA_HOME/pi-harness/${PROJECT_ROOT#/}`
+- `RUN_DIR` — `$PROJECT_DATA/runs/<slug>` (set in step 1; absolute; outside the project tree)
+
+Subagent spawning: follow `<HARNESS_DIR>/adapters/pi.md` (or the adapter
+matching the current CLI). All prompt references below use
+`<HARNESS_DIR>/prompts/<file>.md` and all run artifacts live under
+`<RUN_DIR>/`.
 
 ## Flow
 
 0. **Grill (optional)** — if the user's intent is vague or underspecified,
-   run a grilling session first. Interview the user one question at a time,
-   walking down each branch of the decision tree until you reach shared
-   understanding. Look up facts in the codebase rather than asking. Put
-   every decision to the user and wait for their answer before continuing.
-   Do not act until they confirm. The output of this step is a crisp,
-   unambiguous intent statement — feed that as input to step 2.
-   Skip this step if the intent is already precise.
-1. **Slug** — derive a kebab-case feature slug from the user's intent.
-   Create `.harness/<slug>/` in the project root.
-2. **Write spec** — read `../../harness/prompts/spec-writer.md` and follow it
-   to produce `.harness/<slug>/spec.md`.
-3. **Write plan** — read `../../harness/prompts/plan-writer.md` and follow it
-   to produce `.harness/<slug>/plan.md`. Read the project's sensor block
-   first (AGENTS.md or harness.yaml); if neither declares sensors, note the
-   gap in plan.md.
-4. **Independent review** — spawn a fresh-context subagent (per adapter) with
-   this task: "Read `../../harness/prompts/spec-reviewer.md` and follow it.
-   User intent: <verbatim intent>. Spec: .harness/<slug>/spec.md. Plan:
-   .harness/<slug>/plan.md." For rounds ≥2, append: "Prior review rounds:
-   .harness/<slug>/review.md — mark each finding NEW or REPEAT." Append its
-   full output to `.harness/<slug>/review.md` under a `## Round N` heading.
+   run a grilling session first (use the `grilling` skill when installed; the
+   protocol is summarized here so this skill stays portable across adapters).
+   Interview the user one question at a time, walking down each branch of the
+   decision tree until you reach shared understanding. Look up facts in the
+   codebase rather than asking. Put every decision to the user and wait for
+   their answer before continuing. Do not act until they confirm. The output
+   of this step is a crisp, unambiguous intent statement — feed that as input
+   to step 2. Skip this step if the intent is already precise.
+1. **Slug** — derive a kebab-case feature slug from the user's intent. If
+   `$RUN_DIR` already exists and is non-empty, stop and ask the human whether
+   to choose a new slug or explicitly archive/clear the old run directory; do
+   not silently reuse artifacts from a previous run. Then
+   `mkdir -p "$RUN_DIR"` (outside the project tree — never write run
+   artifacts into the project).
+2. **Write spec** — read `<HARNESS_DIR>/prompts/spec-writer.md` and follow it
+   to produce `<RUN_DIR>/spec.md`.
+3. **Write plan** — read `<HARNESS_DIR>/prompts/plan-writer.md` and follow it
+   to produce `<RUN_DIR>/plan.md`. Read the project's sensor block first
+   (`AGENTS.md` or `harness.yaml`, format `<HARNESS_DIR>/sensors.md`); if
+   neither declares sensors, note the gap in plan.md.
+4. **Independent review** — spawn a fresh-context subagent (per adapter; use
+   the bundled read-only `reviewer` agent when available) with this task:
+   "Read <HARNESS_DIR>/prompts/spec-reviewer.md and follow it. Use the output
+   format required by `<HARNESS_DIR>/prompts/spec-reviewer.md` (`VERDICT:
+   PASS` or `VERDICT: REJECT`), overriding your default template. User
+   intent: <verbatim intent>. Spec: <RUN_DIR>/spec.md. Plan:
+   <RUN_DIR>/plan.md."
+   Substitute every `<...>` path placeholder with its resolved absolute path
+   and `<verbatim intent>` with the user's intent before spawning. For rounds
+   ≥2, append: "Prior review rounds: <RUN_DIR>/review.md — mark each finding
+   NEW or REPEAT." Append its full output to `<RUN_DIR>/review.md` under a
+   `## Round N` heading.
 5. **Loop** — VERDICT: REJECT → revise spec/plan against findings, review
    again. Convergence escape: if a round's blocker findings are all REPEATs
    (the same issues surviving a revision attempt), stop looping immediately
    and continue to step 6 — the human breaks the tie. Hard cap: 3 rounds;
    if still rejecting, keep the findings visible and continue to step 6.
-6. **HUMAN GATE (hard stop)** — present: spec.md, plan.md, review.md paths +
-   a 5-line summary. Say exactly: "Spec and plan ready for your review.
-   Say 'approved' to unlock the gauntlet." Do NOT proceed to implementation,
-   do NOT create .harness/active.
+6. **HUMAN GATE (hard stop)** — present the absolute `spec.md`, `plan.md`,
+   `review.md` paths + a 5-line summary. Say exactly: "Spec and plan ready
+   for your review. Say 'approved' to unlock the gauntlet." Do NOT proceed to
+   implementation, do NOT write the guard's active marker.

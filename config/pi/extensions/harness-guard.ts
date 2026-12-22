@@ -1,10 +1,11 @@
 /**
  * harness-guard — hard end-of-run sensor enforcement (pi glue).
  *
- * On agent_end, runs the shared guard script. If it reports staleness
- * (exit 1), the remediation text is sent as a follow-up message so the
- * agent runs sensors / closes the harness run instead of finishing.
- * Fresh (exit 0) and budget-exhausted blocks pass silently.
+ * On agent_before_settle (the final actionable boundary), runs the shared
+ * guard script. If it reports staleness (exit 1), the remediation text is
+ * returned as a visible custom_message continuation so the agent runs
+ * sensors / closes the harness run instead of finishing. Fresh (exit 0),
+ * budget-exhausted, and aborted runs pass silently.
  *
  * Unexpected failures (guard crash, timeout, kill) are surfaced via
  * ctx.ui.notify so a broken guard never fails silently open.
@@ -22,11 +23,22 @@ const GUARD = join(
 );
 
 export default function (pi: ExtensionAPI) {
-  pi.on("agent_end", async (_event, ctx) => {
+  pi.on("agent_before_settle", async (event, ctx) => {
     try {
       const { code, killed, stdout, stderr } = await pi.exec("bash", [GUARD], { timeout: 15000 });
       if (code === 1 && stdout.trim()) {
-        pi.sendUserMessage(stdout.trim(), { deliverAs: "followUp" });
+        return {
+          entries: [
+            ...event.entries,
+            {
+              type: "custom_message",
+              customType: "harness-guard",
+              content: stdout.trim(),
+              display: true,
+            },
+          ],
+          continue: true,
+        };
       } else if (code !== 0 || killed) {
         const detail = stderr.trim() || stdout.trim() || "(no output)";
         ctx.ui.notify(`harness-guard failed (exit ${code}${killed ? ", killed" : ""}): ${detail}`, "error");

@@ -6,10 +6,14 @@ the gate.
 
 ## Inputs
 
-1. Approved spec.md and plan.md
-2. The full diff (git diff from the recorded base to the working tree —
-   covers committed AND uncommitted work; new files are staged so they appear)
-3. All test files
+1. Approved spec.md and plan.md (absolute paths supplied in the task)
+2. The review diff file supplied in the task (`review-diff.patch`): the full
+   diff from the recorded base to the working tree, regenerated each round;
+   it covers committed AND uncommitted work, with new files staged so they
+   appear. You are read-only: do not run shell or git commands; read the
+   supplied patch file instead of trying to run `git diff`.
+3. Test files (read from the project root using paths listed in at-map.md and
+   the diff)
 4. sensor-log.md
 5. at-map.md (AC→AT mapping written by the acceptance-test stage)
 6. Prior review rounds (code-review.md), when the task includes them

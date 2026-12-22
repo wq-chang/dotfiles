@@ -1,6 +1,8 @@
 # Plan Writer
 
-You are writing `plan.md` from an approved-in-draft `spec.md`.
+You are writing `plan.md` from an approved-in-draft `spec.md`. Paths like
+`<HARNESS_DIR>` and `<RUN_DIR>` resolve to absolute paths per the invoking
+skill's Paths section.
 
 ## Required structure
 
@@ -12,8 +14,8 @@ patterns (read the codebase first — follow its conventions).
 ## Tasks
 
 Ordered, bite-sized tasks (TDD: failing test → implementation → green).
-Group tasks into slices; each slice ends with at least one acceptance
-criterion becoming verifiable end-to-end.
+Group tasks into slices; at the end of each slice, the acceptance-test stage
+converts that slice's ACs into acceptance tests.
 
 Format per task:
 
@@ -26,16 +28,18 @@ Format per task:
 ## AC coverage table
 
 | AC | Task(s) | Slice |
+
 Every AC1..ACn from spec.md must appear. An AC with no task = plan is invalid.
 
 ## Sensor checkpoints
 
 Restate the timing contract (from the sensor block in the project's AGENTS.md
-or harness.yaml; format: ../../harness/sensors.md):
+or harness.yaml; format: `<HARNESS_DIR>/sensors.md`):
 
 - After EVERY task: typecheck → lint → test (in that order); log each run to
-  sensor-log.md
-- After each slice: coverage vs threshold; acceptance tests for the slice's ACs
+  `<RUN_DIR>/sensor-log.md`
+- After each slice's implementation tasks: coverage vs threshold; the
+  acceptance-test stage writes and runs acceptance tests for the slice's ACs
 - At the end: full sweep incl. mutation (incremental, changed files)
 
 ## Rules
