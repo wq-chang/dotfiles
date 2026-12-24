@@ -18,7 +18,7 @@
       "version": ">=0.0.0"
     },
     "codecompanion.nvim": {
-      "rev": "bebdb352dff7d0f220c15fde45d02d51ecdf7f47",
+      "rev": "c3b0ce282c6610a496fd726b3315cdbef1d50287",
       "src": "https://github.com/olimorris/codecompanion.nvim",
       "version": ">=0.0.0"
     },
@@ -47,7 +47,7 @@
       "src": "https://github.com/rafamadriz/friendly-snippets"
     },
     "fzf": {
-      "rev": "56b87add4ca13a69e0500838ff1b3bb6487e90f0",
+      "rev": "9438a918fbdefe05b1ead1fcfe598d906c3011f1",
       "src": "https://github.com/junegunn/fzf"
     },
     "fzf-lua": {
@@ -163,7 +163,7 @@
       "src": "https://github.com/kylechui/nvim-surround"
     },
     "nvim-treesitter": {
-      "rev": "244098827df59251e359d0486a7b641532544aa2",
+      "rev": "0ea9b65612c28ea189430686c57c37df9b0b9551",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
@@ -177,7 +177,7 @@
       "version": "'main'"
     },
     "nvim-ts-autotag": {
-      "rev": "dbecc3dacf47cfb6a68c444fc2243034986a61ee",
+      "rev": "6a80e5ad6976521105ef936690d9a2b97918e332",
       "src": "https://github.com/windwp/nvim-ts-autotag"
     },
     "nvim-ts-context-commentstring": {

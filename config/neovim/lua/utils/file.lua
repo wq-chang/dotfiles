@@ -47,4 +47,40 @@ function M.find_marker_in_parent(markers)
 	return ""
 end
 
+--- Walk upward from an explicit directory looking for any of the given markers.
+--- Returns the nearest ancestor directory containing at least one marker, or
+--- nil when none is found before `$HOME` or the filesystem root.
+---@param start_dir string
+---@param markers string[]
+---@return string|nil
+function M.find_nearest_dir(start_dir, markers)
+	if start_dir == nil or start_dir == "" then
+		return nil
+	end
+
+	local home_dir = os.getenv("HOME")
+	local current_dir = vim.fs.normalize(start_dir)
+
+	while
+		current_dir ~= home_dir
+		and current_dir ~= "/"
+		and current_dir ~= ""
+		and current_dir ~= "."
+	do
+		for _, marker in ipairs(markers) do
+			if vim.loop.fs_stat(current_dir .. "/" .. marker) then
+				return current_dir
+			end
+		end
+
+		local parent = vim.fn.fnamemodify(current_dir, ":h")
+		if parent == current_dir then
+			break
+		end
+		current_dir = parent
+	end
+
+	return nil
+end
+
 return M

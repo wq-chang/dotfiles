@@ -49,9 +49,19 @@ end
 return {
 	src = "stevearc/conform.nvim",
 	config = function()
+		local project_formatter = require("utils.project_formatter")
+		local formatters_by_ft = {}
+		for ft, default_formatters in pairs(generate_formatter_by_ft()) do
+			local filetype = ft
+			local fallback = default_formatters
+			formatters_by_ft[filetype] = function(bufnr)
+				return project_formatter.detect(bufnr, filetype) or fallback
+			end
+		end
+
 		require("conform").setup({
 			format_on_save = format_on_save,
-			formatters_by_ft = generate_formatter_by_ft(),
+			formatters_by_ft = formatters_by_ft,
 		})
 
 		vim.api.nvim_create_user_command("FormatDisable", function(args)

@@ -57,4 +57,47 @@ describe("utils.file", function()
 			file_utils.find_marker_in_parent({ "go.work", "go.mod" })
 		)
 	end)
+
+	it(
+		"finds the nearest directory with a marker from an explicit path",
+		function()
+			helpers.write_file(root .. "/project/go.mod", "")
+			helpers.write_file(root .. "/project/src/go.mod", "")
+
+			assert.are.equal(
+				root .. "/project/src",
+				file_utils.find_nearest_dir(
+					root .. "/project/src/pkg",
+					{ "go.mod" }
+				)
+			)
+		end
+	)
+
+	it("returns the nearest directory regardless of marker order", function()
+		helpers.write_file(root .. "/project/go.work", "")
+		helpers.write_file(root .. "/project/src/go.mod", "")
+
+		assert.are.equal(
+			root .. "/project/src",
+			file_utils.find_nearest_dir(root .. "/project/src/pkg", {
+				"go.work",
+				"go.mod",
+			})
+		)
+	end)
+
+	it("returns nil when no marker is found", function()
+		assert.is_nil(
+			file_utils.find_nearest_dir(root .. "/project/src", { "go.mod" })
+		)
+	end)
+
+	it("stops before $HOME", function()
+		vim.env.HOME = root .. "/project"
+		helpers.write_file(root .. "/project/go.mod", "")
+		assert.is_nil(
+			file_utils.find_nearest_dir(root .. "/project/src", { "go.mod" })
+		)
+	end)
 end)
