@@ -20,7 +20,7 @@
     "type": "git",
     "url": "https://github.com/docker/cli",
     "branchName": "master",
-    "rev": "9c9704fb147369d830af882b781928936bfd94ad",
+    "rev": "03a2fd4598286144c2f64e9eab0e34edff6c42a5",
     "hash": "sha256-ToTmoXTn+pUoHpGN71jnY6z2HKMW3WUa4dHEPvAloQg=",
     "sparseCheckout": [
       "contrib/completion/zsh/_docker"
@@ -37,7 +37,7 @@
     "type": "git",
     "url": "https://github.com/ohmyzsh/ohmyzsh",
     "branchName": "master",
-    "rev": "00c141115932577ef6b619e18e9238bf3ffdb283",
+    "rev": "85eb471f60886ff4344dc7ede65b247640ccb287",
     "hash": "sha256-2xhs4avDDrS8TOItzksloDAKcjv0xqMcGByXF2g4P+Y=",
     "sparseCheckout": [
       "plugins/terraform/_terraform",
@@ -68,8 +68,8 @@
     "type": "git",
     "url": "https://github.com/zsh-users/zsh-completions",
     "branchName": "master",
-    "rev": "496e684ffa1bc6bb7f89aada79943a40f10b2a00",
-    "hash": "sha256-A3Un7rG7bgui/RO+JLfeYudClXFvp/vI22lPWEk7GYU="
+    "rev": "8052f273b09baf70d9049f829d93b646e31b3c40",
+    "hash": "sha256-lybB8/T14+oyik4WGzuAfhh8bhtpJfqZFVEh8msaYTo="
   },
   "zsh-manpage-completion-generator": {
     "type": "git",
