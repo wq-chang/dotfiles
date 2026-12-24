@@ -15,7 +15,7 @@ one slot per project (the project never contains harness files and needs no
 ${XDG_DATA_HOME:-~/.local/share}/agent-artifacts/<project-root-path>/
   harness/        ← this harness (PROJECT_DATA)
     active, .guard-state, runs/<slug>/
-  specs/          ← brainstorming skill
+  designs/        ← brainstorming skill
   plans/          ← planning skill
 ```
 
@@ -38,7 +38,7 @@ inside the outer repo's slot, and a repo at `$HOME` (or brainstorming run in a
 non-repo directory such as `~`) has a slot containing every other slot. Names
 never collide and nothing walks the tree, so this is harmless, except when
 deleting: `rm -rf` of a slot also deletes every slot nested in it. To clean up
-a single repo, look first, and delete only its `harness/`, `specs/` and
+a single repo, look first, and delete only its `harness/`, `designs/` and
 `plans/` if anything else is in there. (Moving is fine: a nested repo moves
 with its parent.)
 
@@ -385,7 +385,7 @@ Commands must already exist in the project; the harness never adds tooling.
 | Agent stages, human commits                      | Agents lack commit setup/permission; GREEN leaves reviewed implementation staged                                                                                                                                                                          |
 | Clean tree + HEAD precondition (fresh runs)      | Fresh diff and staged GREEN result contain only gauntlet work; resume keeps base + dirty tree                                                                                                                                                             |
 | Restage before every review round                | New files appear in diff; final staging matches reviewed work                                                                                                                                                                                             |
-| Artifacts in one XDG store (`agent-artifacts`)   | No project-tree pollution, no `.gitignore`/staging exclusions; harness runs, specs and plans share one per-project slot; `bin/bpi` mounts `~/.local/share` writable, Claude Code needs a `sandbox.filesystem.allowWrite` entry (see `adapters/claude.md`) |
+| Artifacts in one XDG store (`agent-artifacts`)   | No project-tree pollution, no `.gitignore`/staging exclusions; harness runs, designs and plans share one per-project slot; `bin/bpi` mounts `~/.local/share` writable, Claude Code needs a `sandbox.filesystem.allowWrite` entry (see `adapters/claude.md`) |
 | Skills + harness in CLI-neutral `config/agents/` | One copy for every CLI; `HARNESS_DIR` resolves with `cd -P` so symlinked skill dirs still find `config/agents/harness`                                                                                                                                    |
 | Approval recorded with spec/plan hashes          | A resumed run in a new session can prove approval; any post-approval edit forces re-approval                                                                                                                                                              |
 | Git anchored at `PROJECT_ROOT`                   | `-- .` pathspecs are cwd-relative; a subdirectory session would review/stage a partial change                                                                                                                                                             |

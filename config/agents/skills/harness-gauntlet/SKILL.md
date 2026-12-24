@@ -24,7 +24,7 @@ subagents or into human-facing output.
   instead of the real `config/agents/harness`
 - `DATA_HOME` — `${XDG_DATA_HOME:-$HOME/.local/share}` with any trailing `/` stripped
 - `ARTIFACTS` — `$DATA_HOME/agent-artifacts/${PROJECT_ROOT#/}` (this project's slot in the shared
-  agent artifact store; sibling `specs/` and `plans/` belong to other skills)
+  agent artifact store; sibling `designs/` and `plans/` belong to other skills)
 - `PROJECT_DATA` — `$ARTIFACTS/harness`
 - `RUN_DIR` — `$PROJECT_DATA/runs/<slug>` (set after slug step; absolute; outside the project tree)
 - `ACTIVE_FILE` — `$PROJECT_DATA/active`
@@ -45,10 +45,10 @@ reference prompts live under `<HARNESS_DIR>/`.
 
 - `<RUN_DIR>/spec.md` and `<RUN_DIR>/plan.md` exist.
 - **Approval** — the gauntlet only runs an approved spec+plan:
-  - *Fresh run* (`<RUN_DIR>/base` does not exist): the human has said
+  - _Fresh run_ (`<RUN_DIR>/base` does not exist): the human has said
     "approved" (or equivalent) for this slug in this session. Step 1
     records that approval in `<APPROVED_FILE>`.
-  - *Resume run* (`<RUN_DIR>/base` exists): the approval was given in an
+  - _Resume run_ (`<RUN_DIR>/base` exists): the approval was given in an
     earlier session, so check the record instead. `<APPROVED_FILE>` must
     exist, and its `spec` and `plan` hashes must equal
     `git hash-object "$RUN_DIR/spec.md"` and
@@ -97,6 +97,7 @@ reference prompts live under `<HARNESS_DIR>/`.
    `approved` and never overwrite them (except the re-approval case above).
    Only one run can be active per project — arming overwrites any previous
    active marker and state.
+
 2. **Implement** — read `<HARNESS_DIR>/prompts/implementer.md` and follow it:
    task-by-task TDD with mandatory sensor checkpoints logged to
    `<RUN_DIR>/sensor-log.md`. **Resume:** if `<RUN_DIR>/base` exists, this is
@@ -122,27 +123,27 @@ reference prompts live under `<HARNESS_DIR>/`.
    so the guard sees the log as fresh after test changes.
 4. **Independent review** — before EVERY round:
    a. Stage all implementation files so new files appear in the diff:
-      `git -C "$PROJECT_ROOT" add -A` (never commit).
+   `git -C "$PROJECT_ROOT" add -A` (never commit).
    b. Regenerate the review artifacts from the recorded base:
-      `git -C "$PROJECT_ROOT" diff "$(cat "$RUN_DIR/base")" > "$RUN_DIR/review-diff.patch"`
-      `git -C "$PROJECT_ROOT" diff --name-status "$(cat "$RUN_DIR/base")" > "$RUN_DIR/review-files.txt"`
+   `git -C "$PROJECT_ROOT" diff "$(cat "$RUN_DIR/base")" > "$RUN_DIR/review-diff.patch"`
+   `git -C "$PROJECT_ROOT" diff --name-status "$(cat "$RUN_DIR/base")" > "$RUN_DIR/review-files.txt"`
    c. Spawn a fresh-context subagent (per adapter; use the bundled read-only
-      `reviewer` agent — it has no shell/git access) with this task:
-      "Read <HARNESS_DIR>/prompts/code-reviewer.md and follow it. Use the
-      output format required by `<HARNESS_DIR>/prompts/code-reviewer.md`
-      (`VERDICT: GREEN` or `VERDICT: REJECT`), overriding your default
-      template. Project root: <PROJECT_ROOT>. Spec: <RUN_DIR>/spec.md. Plan:
-      <RUN_DIR>/plan.md. Review diff: <RUN_DIR>/review-diff.patch. Changed
-      files: <RUN_DIR>/review-files.txt. Test files: read from the project
-      root using paths listed in <RUN_DIR>/at-map.md and the diff. Sensor log:
-      <RUN_DIR>/sensor-log.md. AC→AT map: <RUN_DIR>/at-map.md. Sensor
-      declarations: <abs path to AGENTS.md> (or <abs path to harness.yaml>
-      if AGENTS.md has no ## Sensors block)."
-      Substitute every `<...>` path placeholder with the resolved absolute
-      path before spawning. For rounds ≥2, append: "Prior review rounds:
-      <RUN_DIR>/code-review.md — mark each finding NEW or REPEAT."
+   `reviewer` agent — it has no shell/git access) with this task:
+   "Read <HARNESS_DIR>/prompts/code-reviewer.md and follow it. Use the
+   output format required by `<HARNESS_DIR>/prompts/code-reviewer.md`
+   (`VERDICT: GREEN` or `VERDICT: REJECT`), overriding your default
+   template. Project root: <PROJECT_ROOT>. Spec: <RUN_DIR>/spec.md. Plan:
+   <RUN_DIR>/plan.md. Review diff: <RUN_DIR>/review-diff.patch. Changed
+   files: <RUN_DIR>/review-files.txt. Test files: read from the project
+   root using paths listed in <RUN_DIR>/at-map.md and the diff. Sensor log:
+   <RUN_DIR>/sensor-log.md. AC→AT map: <RUN_DIR>/at-map.md. Sensor
+   declarations: <abs path to AGENTS.md> (or <abs path to harness.yaml>
+   if AGENTS.md has no ## Sensors block)."
+   Substitute every `<...>` path placeholder with the resolved absolute
+   path before spawning. For rounds ≥2, append: "Prior review rounds:
+   <RUN_DIR>/code-review.md — mark each finding NEW or REPEAT."
    d. Append the reviewer's full output to `<RUN_DIR>/code-review.md` under a
-      `## Round N` heading.
+   `## Round N` heading.
 5. **Fix loop** — VERDICT: REJECT → fix findings as new tasks (with sensor
    checkpoints). If any fix task adds, changes, or repairs an AT or test,
    re-run the acceptance-test stage afterward so it re-runs the ATs and
@@ -170,10 +171,10 @@ reference prompts live under `<HARNESS_DIR>/`.
      commit, and include the staged summary
      (`git -C "$PROJECT_ROOT" diff --cached --stat`).
    - Delete `"$ACTIVE_FILE"` and `"$STATE_FILE"` (disarm).
-   **On RED:**
+     **On RED:**
    - Leave `"$ACTIVE_FILE"` and `"$STATE_FILE"` armed and leave the
      implementation uncommitted; tell the human exactly what to look at, and
      include the exact abandon command with resolved absolute paths:
      `cd <PROJECT_ROOT> && python3 -I <HARNESS_DIR>/guard/harness-guard.py --abandon`.
-   Never write unresolved `<...>` placeholders or relative paths into
-   human-facing output.
+     Never write unresolved `<...>` placeholders or relative paths into
+     human-facing output.

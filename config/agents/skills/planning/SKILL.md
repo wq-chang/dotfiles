@@ -1,11 +1,11 @@
 ---
 name: planning
-description: "Use when you have a spec or requirements doc and need an implementation plan. Creates bite-sized, TDD-oriented tasks with exact file paths and complete code. Use after brainstorming or when the user says 'plan this', 'break this down', 'how should we build'."
+description: "Use when you have a design doc or requirements doc and need an implementation plan. Creates bite-sized, TDD-oriented tasks with exact file paths and complete code. Use after brainstorming or when the user says 'plan this', 'break this down', 'how should we build'."
 ---
 
 # Implementation Planning
 
-Turn a spec into a concrete implementation plan. This skill defines **HOW** to build. It does not implement code — that's execution.
+Turn a design doc (or requirements doc) into a concrete implementation plan. This skill defines **HOW** to build. It does not implement code — that's execution.
 
 <HARD-GATE>
 Do NOT write code or invoke implementation skills until the plan is complete and approved.
@@ -13,7 +13,7 @@ Do NOT write code or invoke implementation skills until the plan is complete and
 
 ## Principles
 
-1. **Spec is source of truth** — build from the spec, don't reinvent behavior
+1. **Design is source of truth** — build from the design doc, don't reinvent behavior
 2. **Decisions, not just tasks** — capture approach, boundaries, rationale
 3. **Research before structuring** — explore the codebase before finalizing the plan
 4. **Right-size** — small work gets a compact plan, large work gets more structure
@@ -45,11 +45,11 @@ Check `<ARTIFACTS>/plans/` for existing plans matching the topic.
 
 **If no match:** Proceed to Phase 1.
 
-### Phase 1: Gather the Spec
+### Phase 1: Gather the Design
 
-**If a spec exists** (from brainstorming or otherwise): Read it. Use it as the primary input. Carry forward all decisions, requirements, scope boundaries, and outstanding questions.
+**If a design doc exists** (from brainstorming or otherwise): Read it. Use it as the primary input. Carry forward all decisions, requirements, scope boundaries, and outstanding questions.
 
-**If no spec exists:** Ask the user what they want to build. Keep it brief — establish problem, behavior, scope, success criteria. If major product questions surface, suggest brainstorming first but continue if the user wants to proceed.
+**If no design doc exists:** Ask the user what they want to build. Keep it brief — establish problem, behavior, scope, success criteria. If major product questions surface, suggest brainstorming first but continue if the user wants to proceed.
 
 ### Phase 2: Research the Codebase
 
@@ -60,7 +60,7 @@ Before structuring tasks, understand the existing code:
 - Identify what already exists that can be reused or extended
 - Check for constraints (dependencies, APIs, config)
 
-If the spec makes claims about the codebase (absent tables, missing routes, etc.), verify them now.
+If the design doc makes claims about the codebase (absent tables, missing routes, etc.), verify them now.
 
 ### Phase 3: Scope and Classify
 
@@ -72,7 +72,7 @@ Classify the work:
 | **Standard**    | Normal feature or bounded refactor  | Full plan with file structure and tasks  |
 | **Deep**        | Cross-cutting, strategic, ambiguous | Full plan + decomposition into sub-plans |
 
-If the spec covers multiple independent subsystems, suggest breaking into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
+If the design doc covers multiple independent subsystems, suggest breaking into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
 
 ### Phase 4: Design the File Structure
 
@@ -101,7 +101,7 @@ Every plan starts with:
 
 **Architecture:** [2-3 sentences — approach and key decisions]
 
-**Spec:** [Path to origin spec, if any]
+**Design:** [Path to origin design doc, if any]
 ```
 
 #### Task Structure
@@ -169,7 +169,7 @@ Include based on what's material:
 
 After writing the plan:
 
-1. **Spec coverage** — can you point to a task for each requirement? Add missing tasks.
+1. **Design coverage** — can you point to a task for each requirement? Add missing tasks.
 2. **Placeholder scan** — any "TBD", "TODO", "add error handling"? Fix them.
 3. **Completeness** — every step has exact file paths, complete code, exact commands with expected output
 4. **Consistency** — do types, method signatures, and names match across tasks?

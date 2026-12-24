@@ -18,7 +18,7 @@ artifact store (see config/agents/harness/HARNESS-FLOW.md):
       active          single line: absolute path of the active run dir
       .guard-state    "<newest-src-mtime> <consecutive-block-count>"
       runs/<slug>/    spec, plan, sensor-log, review artifacts, report
-    specs/, plans/    written by other skills; the guard ignores them
+    designs/, plans/  written by other skills; the guard ignores them
 
 Exit 0 = allow finish (no active run | log fresh | block budget exhausted).
 Non-zero = stale: source files are newer than the sensor log.

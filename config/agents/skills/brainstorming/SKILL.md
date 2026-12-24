@@ -5,7 +5,7 @@ description: "You MUST use this before any creative work - creating features, bu
 
 # Brainstorming Into Designs
 
-Turn ideas into designs and specs through collaborative dialogue. This skill explores **WHAT** to build. It does not implement — that's the planning skill.
+Turn ideas into design docs through collaborative dialogue. This skill explores **WHAT** to build. It does not implement — that's the planning skill.
 
 <HARD-GATE>
 Do NOT write code, scaffold projects, or invoke any implementation skill until the user has approved a design. No exceptions for "simple" work.
@@ -15,16 +15,16 @@ Do NOT write code, scaffold projects, or invoke any implementation skill until t
 
 Every project goes through this. A todo list, a utility, a config change — all benefit from examining assumptions before building. The design can be short, but you MUST present it and get approval.
 
-## Where specs live
+## Where design docs live
 
-Specs live in the shared agent artifact store, outside the project tree (never
+Design docs live in the shared agent artifact store, outside the project tree (never
 write them into the repo). Resolve the absolute directory once:
 
 ```bash
 ROOT="$(cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" && pwd -P)"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 ARTIFACTS="${DATA_HOME%/}/agent-artifacts/${ROOT#/}"   # this project's slot
-mkdir -p "$ARTIFACTS/specs"
+mkdir -p "$ARTIFACTS/designs"
 ```
 
 `<ARTIFACTS>` below means that absolute path. Outside a git repo the slot is
@@ -37,9 +37,9 @@ The process runs through Phases 0–6 in order. Create one task per numbered pha
 
 ## Phase 0: Resume or Start Fresh
 
-Before any brainstorming, check `<ARTIFACTS>/specs/` for existing specs matching the topic.
+Before any brainstorming, check `<ARTIFACTS>/designs/` for existing design docs matching the topic.
 
-**If a matching spec exists:** Read it. Ask: "Found an existing spec for [topic]. Resume from this, or start fresh?" If resuming, summarize current state, note outstanding questions, and continue from there.
+**If a matching design doc exists:** Read it. Ask: "Found an existing design doc for [topic]. Resume from this, or start fresh?" If resuming, summarize current state, note outstanding questions, and continue from there.
 
 **If no match:** Proceed to Phase 1.
 
@@ -49,13 +49,13 @@ Before any brainstorming, check `<ARTIFACTS>/specs/` for existing specs matching
 
 Classify the work before asking questions. Match ceremony to size:
 
-| Tier            | Signal                                                 | Approach                                                     |
-| --------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
-| **Lightweight** | Small, well-bounded, low ambiguity                     | Quick scan → brief questions → short spec or just alignment  |
-| **Standard**    | Normal feature or bounded refactor with some decisions | Full dialogue → approaches → spec                            |
-| **Deep**        | Cross-cutting, strategic, or highly ambiguous          | Full dialogue + extra rigor probes + decomposition if needed |
+| Tier            | Signal                                                 | Approach                                                          |
+| --------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| **Lightweight** | Small, well-bounded, low ambiguity                     | Quick scan → brief questions → short design doc or just alignment |
+| **Standard**    | Normal feature or bounded refactor with some decisions | Full dialogue → approaches → design doc                           |
+| **Deep**        | Cross-cutting, strategic, or highly ambiguous          | Full dialogue + extra rigor probes + decomposition if needed      |
 
-If the request describes multiple independent subsystems, flag it immediately. Help decompose into sub-projects; each gets its own spec → plan → implementation cycle.
+If the request describes multiple independent subsystems, flag it immediately. Help decompose into sub-projects; each gets its own design → plan → implementation cycle.
 
 ### 1.2 Project Context
 
@@ -111,7 +111,7 @@ If the user rejects all approaches, loop back with the new constraints they've r
 
 ## Phase 3: Integration Check
 
-Before writing the spec, mentally combine everything discussed. Surface non-obvious consequences the one-question-at-a-time flow may have missed:
+Before writing the design doc, mentally combine everything discussed. Surface non-obvious consequences the one-question-at-a-time flow may have missed:
 
 "If X lives here AND we don't handle Y, then Z silently breaks."
 
@@ -129,11 +129,11 @@ Cover: architecture, components, data flow, error handling, testing. Ask after e
 - Each unit: what does it do, how do you use it, what does it depend on?
 - Can someone understand it without reading internals? Can you change internals without breaking consumers?
 
-## Phase 5: Write the Spec
+## Phase 5: Write the Design Doc
 
-Save to `<ARTIFACTS>/specs/YYYY-MM-DD-<topic>-design.md` (user preferences override this path).
+Save to `<ARTIFACTS>/designs/YYYY-MM-DD-<topic>-design.md` (user preferences override this path).
 
-### Spec Sections
+### Design Doc Sections
 
 Include sections based on what's material:
 
@@ -150,7 +150,7 @@ Include sections based on what's material:
 
 Capture each decision as it's made during dialogue — don't reconstruct from memory later.
 
-### Spec Self-Review
+### Design Doc Self-Review
 
 After writing, check for:
 
@@ -161,13 +161,13 @@ After writing, check for:
 
 ### User Review Gate
 
-> "Spec written to `<path>`. Please review and let me know if you want changes before we write the implementation plan."
+> "Design doc written to `<path>`. Please review and let me know if you want changes before we write the implementation plan."
 
 Wait for approval. If changes requested, update and re-review. Only proceed once approved.
 
 ## Phase 6: Transition
 
-Invoke the **planning** skill to create an implementation plan from the spec. Do NOT invoke any other implementation skill. If the planning skill doesn't exist, present the spec and ask how the user wants to proceed.
+Invoke the **planning** skill to create an implementation plan from the design doc. Do NOT invoke any other implementation skill. If the planning skill doesn't exist, present the design doc and ask how the user wants to proceed.
 
 ## Example Conversation Flow
 
@@ -194,17 +194,17 @@ AI: [presents design section by section — CSS variables, component updates nee
 
 User: Approved.
 
-AI: [writes spec, self-reviews, saves to <ARTIFACTS>/specs/]
+AI: [writes design doc, self-reviews, saves to <ARTIFACTS>/designs/]
 
-AI: "Spec written to ~/.local/share/agent-artifacts/home/me/my-app/specs/2026-06-13-dark-mode-design.md. Please review."
+AI: "Design doc written to ~/.local/share/agent-artifacts/home/me/my-app/designs/2026-06-13-dark-mode-design.md. Please review."
 ```
 
 ## Constraints
 
-- Never skip the user review gate on the spec
+- Never skip the user review gate on the design doc
 - Never assume claims about the codebase without verifying
 - Always ask one question at a time
 - Always capture decisions as they're made, not retrospectively
-- Always offer to resume from existing specs
+- Always offer to resume from existing design docs
 - Pressure test applies to Standard/Deep only — skip for Lightweight
 - After 5+ rounds without convergence, surface it explicitly

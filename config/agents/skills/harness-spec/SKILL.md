@@ -29,7 +29,7 @@ into human-facing output.
   instead of the real `config/agents/harness`
 - `DATA_HOME` — `${XDG_DATA_HOME:-$HOME/.local/share}` with any trailing `/` stripped
 - `ARTIFACTS` — `$DATA_HOME/agent-artifacts/${PROJECT_ROOT#/}` (this project's slot in the shared
-  agent artifact store; sibling `specs/` and `plans/` belong to other skills)
+  agent artifact store; sibling `designs/` and `plans/` belong to other skills)
 - `PROJECT_DATA` — `$ARTIFACTS/harness`
 - `RUN_DIR` — `$PROJECT_DATA/runs/<slug>` (set in step 1; absolute; outside the project tree)
 
@@ -66,7 +66,7 @@ pi: `<HARNESS_DIR>/adapters/pi.md`; Claude Code:
    the bundled read-only `reviewer` agent when available) with this task:
    "Read <HARNESS_DIR>/prompts/spec-reviewer.md and follow it. Use the output
    format required by `<HARNESS_DIR>/prompts/spec-reviewer.md` (`VERDICT:
-   PASS` or `VERDICT: REJECT`), overriding your default template. User
+PASS` or `VERDICT: REJECT`), overriding your default template. User
    intent: <verbatim intent>. Spec: <RUN_DIR>/spec.md. Plan:
    <RUN_DIR>/plan.md."
    Substitute every `<...>` path placeholder with its resolved absolute path

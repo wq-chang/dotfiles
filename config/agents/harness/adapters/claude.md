@@ -54,14 +54,14 @@
    entries from project/local settings. This is a manual, one-time merge on
    purpose: Claude Code writes to `~/.claude/settings.json` itself (e.g.
    `/model` saving a default), so `modules/claude.nix` does not manage it.
-3. **Sandbox write access.** All agent artifacts (harness runs, specs,
+3. **Sandbox write access.** All agent artifacts (harness runs, designs,
    plans) live outside the project under `~/.local/share/agent-artifacts/`
    (see `HARNESS-FLOW.md` → Storage and paths). Claude Code's Bash sandbox
    only allows writes to the working directory and temp dirs by default, so
    without the snippet's
    `"sandbox": { "filesystem": { "allowWrite": ["~/.local/share/agent-artifacts"] } }`
    entry, the skills fail to create `RUN_DIR`, write the active marker,
-   append to `sensor-log.md`, or save specs/plans. (`bin/bpi` needs nothing
+   append to `sensor-log.md`, or save designs/plans. (`bin/bpi` needs nothing
    extra: it already mounts `~/.local/share` writable.)
    - If you set `XDG_DATA_HOME`, use `<XDG_DATA_HOME>/agent-artifacts` instead.
    - Create the directory once, outside Claude, before the first run
